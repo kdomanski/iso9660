@@ -179,7 +179,7 @@ func (de *DirectoryEntry) UnmarshalBinary(data []byte) error {
 	de.Identifier = string(data[33 : 33+identifierLen])
 
 	// add padding if identifier length was even]
-	idPaddingLen := (identifierLen + 1) % 2
+	idPaddingLen := identifierLen % 2
 	de.SystemUse = data[33+identifierLen+idPaddingLen : length]
 
 	return nil
@@ -188,7 +188,7 @@ func (de *DirectoryEntry) UnmarshalBinary(data []byte) error {
 // MarshalBinary encodes a DirectoryEntry to binary form
 func (de *DirectoryEntry) MarshalBinary() ([]byte, error) {
 	identifierLen := len(de.Identifier)
-	idPaddingLen := (identifierLen + 1) % 2
+	idPaddingLen := identifierLen % 2
 	totalLen := 33 + identifierLen + idPaddingLen + len(de.SystemUse)
 	if totalLen > 255 {
 		return nil, fmt.Errorf("identifier %q is too long", de.Identifier)
