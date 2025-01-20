@@ -178,9 +178,17 @@ func (de *DirectoryEntry) UnmarshalBinary(data []byte) error {
 	identifierLen := data[32]
 	de.Identifier = string(data[33 : 33+identifierLen])
 
-	// add padding if identifier length was even]
+	// add padding if identifier length was even
 	idPaddingLen := identifierLen % 2
-	de.SystemUse = data[33+identifierLen+idPaddingLen : length]
+	systemUseStart := 33 + identifierLen + idPaddingLen
+
+	// Ensure the calculated range is within bounds
+	if systemUseStart > length {
+		de.SystemUse = nil
+	} else {
+		// Slice the System Use area
+		de.SystemUse = data[systemUseStart:length]
+	}
 
 	return nil
 }
